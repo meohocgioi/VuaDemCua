@@ -2,6 +2,7 @@
 import { addMonths, describe, floorDay, isDay, isoDay, parseDay, terms, vnNow } from './calc.js';
 import { compact, countdown, date, dong, esc, num, pct, plain } from './format.js';
 import { BANKS, ask, bankOf, busy, logo, ownerName, ownerTag, sheet, toast } from './ui.js';
+import { dateField, setDay, wireDates } from './date-field.js';
 import { cleanBook, newId, readBackup } from './model.js';
 import { canEdit, data, save } from './store.js';
 import { trackHTML } from './views.js';
@@ -76,23 +77,24 @@ function pickBank(current, done) {
 const TERMS = [1, 3, 6, 9, 12, 13, 18, 24, 36];
 const termFields = (v) => `
   <label class="f"><span>Lãi suất (% một năm)</span><input class="in" name="rate" inputmode="decimal" placeholder="Ví dụ 5,6" autocomplete="off" value="${v.rate ? String(v.rate).replace('.', ',') : ''}"></label>
-  <label class="f"><span>Ngày mở sổ</span><input class="in" name="start" type="date" value="${v.start}" required></label>
+  ${dateField('Ngày mở sổ', 'start', v.start)}
   <div class="f"><span>Kỳ hạn</span><div class="chips" data-terms>${TERMS.map((n) => `<button type="button" data-n="${n}">${n} tháng</button>`).join('')}<button type="button" data-n="0">Không kỳ hạn</button></div></div>
-  <label class="f" data-end><span>Ngày kết thúc</span><input class="in" name="end" type="date" value="${v.end || ''}"></label>`;
+  ${dateField('Ngày kết thúc', 'end', v.end)}`;
 
 function wireTerm(el, value, changed) {
   const start = el.querySelector('[name=start]'), end = el.querySelector('[name=end]'), chips = el.querySelector('[data-terms]');
   let n = value.end === null ? 0 : value.end ? describe({ ...value, rate: 1, principal: 1 }, vnNow()).months : value.months;
   const paint = () => {
     chips.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.n === n)));
-    el.querySelector('[data-end]').hidden = n === 0;
+    el.querySelector('[data-f=end]').hidden = n === 0;
     changed();
   };
-  const fill = () => { if (n > 0 && isDay(start.value)) end.value = isoDay(addMonths(parseDay(start.value), n)); };
+  const fill = () => { if (n > 0 && isDay(start.value)) setDay(end, isoDay(addMonths(parseDay(start.value), n))); };
   chips.onclick = (e) => { const b = e.target.closest('button'); if (b) { n = +b.dataset.n; fill(); paint(); } };
   start.onchange = () => { fill(); paint(); };
   // Ngày kết thúc sửa tay được, ví dụ ngân hàng dời qua cuối tuần.
   end.onchange = () => { n = TERMS.find((k) => isDay(start.value) && isoDay(addMonths(parseDay(start.value), k)) === end.value) ?? null; paint(); };
+  wireDates(el);
   if (!end.value) fill();
   paint();
   return () => (n === 0 ? null : end.value);
@@ -191,10 +193,11 @@ function openClose(b) {
     title: 'Tất toán sổ', cls: 'form small',
     body: `<p>${due ? 'Bạn đã rút tiền ra khỏi sổ này.' : 'Sổ chưa đến hạn, ngân hàng thường trả lãi thấp hơn khi rút trước. Bạn nhập đúng số lãi thực nhận nhé.'}</p>
       <label class="f"><span>Tiền lãi thực nhận <em></em></span><input class="in big" name="interest" inputmode="numeric" value="${due ? Math.round(t.total) : ''}" placeholder="0"></label>
-      <label class="f"><span>Ngày rút tiền</span><input class="in" type="date" name="date" value="${day}"></label>`,
+      ${dateField('Ngày rút tiền', 'date', day)}`,
     foot: '<button class="btn soft" data-close>Để sau</button><button class="btn" data-save>Tất toán</button>',
     mount: (el, close) => {
       moneyInput(el.querySelector('[name=interest]'));
+      wireDates(el);
       el.querySelector('[data-save]').onclick = (e) => busy(e.currentTarget, async () => {
         await save([{ t: 'put', book: cleanBook({ ...b, closed: { date: el.querySelector('[name=date]').value, interest: digits(el.querySelector('[name=interest]').value) } }) }]);
         close(); coinRain(60, 1); party(); toast('Thu hoạch xong! Tiền lãi vẫn được cộng vào tổng.');

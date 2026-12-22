@@ -6,6 +6,10 @@ from PIL import Image
 CELL, COLS = 144, 6
 src = open('banks.js', encoding='utf8').read()
 banks = json.loads(src[src.index('['):src.rindex(']') + 1])
+# Ngân hàng app cũ chưa có. Thêm xuống cuối để vị trí các logo cũ không đổi.
+banks += [
+    {'n': 'Standard Chartered', 'f': 'Standard Chartered Việt Nam', 'logo': 'app/tools/logos/standard-chartered.png', 'a': ['SCVN', 'Stanchart']},
+]
 with_logo = [b for b in banks if b['logo']]
 rows = -(-len(with_logo) // COLS)
 sheet = Image.new('RGB', (COLS * CELL, rows * CELL), 'white')

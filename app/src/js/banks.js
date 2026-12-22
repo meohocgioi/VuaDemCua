@@ -37,4 +37,5 @@ export const BANKS = [
   ["MBV", "Việt Nam Hiện Đại", 31, []],
   ["GPBank", "Kỷ Nguyên Thịnh Vượng", 32, []],
   ["Vikki Bank", "Số Vikki", 33, []],
+  ["Standard Chartered", "Standard Chartered Việt Nam", 34, ["SCVN", "Stanchart"]],
 ];
