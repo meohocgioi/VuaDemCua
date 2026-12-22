@@ -8,6 +8,7 @@
     "build": "node tools/build.mjs",
     "dev": "node tools/build.mjs && node server/dev.mjs",
     "test": "node --test test/*.test.mjs",
+    "demo": "node tools/demo.mjs",
     "zip": "node tools/build.mjs && node tools/zip.mjs"
   },
   "dependencies": {

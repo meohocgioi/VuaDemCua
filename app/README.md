@@ -33,6 +33,7 @@ Cần Node 22 trở lên.
 ```sh
 npm ci
 npm run dev    # in ra hai link ở http://localhost:8787
+npm run demo   # bản xem thử một file với số liệu mẫu, ở demo/index.html
 npm test
 ```
 
