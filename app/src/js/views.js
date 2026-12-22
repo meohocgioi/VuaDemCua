@@ -2,7 +2,7 @@
 import { DAY, describe, floorDay, openBooks, summary, terms, vnNow } from './calc.js';
 import { compact, countdown, date, dong, esc, pct, weekday } from './format.js';
 import { logo, ownerTag, ownerName, scopePills } from './ui.js';
-import { gardenHTML } from './garden.js';
+import { banksHTML } from './banks-chart.js';
 import { chartHTML } from './chart.js';
 import { levelOf, pigHead } from './pig.js';
 import { canEdit, data } from './store.js';
@@ -42,7 +42,7 @@ export function homeHTML(scope) {
     ${tile('Cả kỳ', dong(s.term))}
     ${tile('Tổng tiền gửi', dong(s.principal), `<small>${s.open} sổ, lãi suất trung bình ${pct(Math.round(s.rate * 100) / 100)}/năm</small>`, 'wide')}
   </div></section>
-  ${gardenHTML(books, now)}
+  ${banksHTML(books, now)}
   ${chartHTML(books, now)}`;
 }
 

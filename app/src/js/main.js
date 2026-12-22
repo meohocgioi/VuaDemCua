@@ -8,6 +8,7 @@ import { canEdit, data, forgetToken, offline, onData, prefs, pull, savedToken, t
 import { busy, sheetOpen, toast } from './ui.js';
 import { booksHTML, calendarHTML, homeHTML, inScope } from './views.js';
 import { pickMonth } from './chart.js';
+import { pickBank } from './banks-chart.js';
 import { openBook, openForm, openImport } from './forms.js';
 import { checkPush, installed, isIOS, openInstall, openSettings, reminderHTML, turnOnPush } from './settings.js';
 import { dailyReveal } from './reveal.js';
@@ -78,6 +79,7 @@ app.addEventListener('click', (e) => {
   else if (d.tab) go(d.tab);
   else if (d.book) openBook(d.book);
   else if (d.month) pickMonth(document.getElementById('chart'), inScope(scope), vnNow(), +d.month);
+  else if (d.col) pickBank(document.getElementById('banks'), inScope(scope), vnNow(), +d.col);
   else if (d.scope && d.scope !== scope) { scope = d.scope; scene.refresh(); render(); rollAll(); }
 });
 
