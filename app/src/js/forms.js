@@ -24,7 +24,7 @@ export function openBook(id) {
     body: `
       <div class="who">${logo(b.bank, 'l')}<div><b>${esc(b.bank)}</b>${full ? `<small>Ngân hàng ${esc(full)}</small>` : ''}<small>${ownerTag(b.owner)}${b.note ? ` ${esc(b.note)}` : ''}</small></div></div>
       ${due && canEdit() ? `<div class="note gold"><b>Sổ đã đến hạn.</b> Bạn gửi tiếp thì bấm Tái tục, đã rút tiền thì bấm Tất toán.</div>` : ''}
-      <div class="earn"><small>${done ? 'Tiền lãi đã nhận' : 'Tiền lãi đã có đến giờ'}</small><b class="amt" ${d.status === 'active' ? `data-live="earned" data-id="${b.id}" data-fine` : ''}>${dong(d.earned)}</b></div>
+      <div class="earn"><small>${done ? 'Tiền lãi đã nhận' : 'Tiền lãi đã có đến giờ'}</small><b class="amt" ${d.status === 'active' ? `data-live="earned" data-id="${b.id}"` : ''}>${dong(d.earned)}</b></div>
       ${trackHTML(d)}
       <div class="kvs">
         ${row('Tiền gửi', dong(b.principal))}

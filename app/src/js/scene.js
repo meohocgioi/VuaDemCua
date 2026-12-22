@@ -81,7 +81,7 @@ export class Scene {
     this.refresh();
     this.stops.forEach((s) => s());
     this.stops = [
-      every(33, (t) => { if (!this.rolling) this.odo.set(summary(this.books(), t).today); }),
+      every(16, (t) => { if (!this.rolling) this.odo.set(summary(this.books(), t).today); }),
       every(250, (t) => this.feed(t)),
       every(9000, () => this.say()),
       every(30_000, (t) => { if (Math.floor(t / DAY) !== this.day) this.build(); else this.dress(t); }),

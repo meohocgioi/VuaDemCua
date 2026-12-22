@@ -85,14 +85,12 @@ app.addEventListener('click', (e) => {
 
 // Các con số nhỏ trong trang cũng tự tăng.
 function live(now) {
-  if (total && !rolling) total.set(lifetime());
   for (const el of document.querySelectorAll('[data-live]')) {
     if (el.dataset.live === 'month') el.textContent = dong(summary(inScope(scope), now).month);
     else {
       const b = data.books.find((x) => x.id === el.dataset.id);
       if (!b) continue;
-      const v = describe(b, now).earned;
-      el.textContent = 'fine' in el.dataset ? `${v.toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0₫` : dong(v);
+      el.textContent = dong(describe(b, now).earned);
     }
   }
 }
@@ -100,7 +98,8 @@ function live(now) {
 function start(reveal) {
   shell();
   render({ enter: true });
-  every(60, live);
+  every(16, () => { if (total && !rolling) total.set(lifetime()); });
+  every(100, live);
   if (reveal) { scene.rolling = true; rolling = true; scene.odo.set(0); total?.set(0); dailyReveal(() => rollAll()); }
   checkPush().then(() => { if (tab === 'cal') render(); });
 }
