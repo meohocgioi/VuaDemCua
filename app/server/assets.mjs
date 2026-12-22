@@ -40,7 +40,7 @@ export function fileAssets(dir) {
       status: 200,
       headers: {
         'content-type': TYPES[f.ext] || 'application/octet-stream',
-        'cache-control': fixed ? 'public, max-age=31536000, immutable' : 'no-cache',
+        'cache-control': fixed ? 'public, max-age=31536000, immutable' : file.startsWith('/logo/') ? 'public, max-age=86400' : 'no-cache',
         vary: 'accept-encoding',
         ...(encoding ? { 'content-encoding': encoding } : {}),
       },

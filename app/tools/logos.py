@@ -1,6 +1,7 @@
-"""Ghép logo ngân hàng từ app cũ thành một ảnh duy nhất và sinh src/js/banks.js.
+"""Ghép logo ngân hàng từ app cũ thành một ảnh duy nhất, tách từng logo cho widget và sinh src/js/banks.js.
 Chạy từ thư mục gốc của repo: python3 app/tools/logos.py"""
 import json
+import os
 from PIL import Image
 
 CELL, COLS = 144, 6
@@ -19,6 +20,11 @@ for i, b in enumerate(with_logo):
     im = Image.open(b['logo']).convert('RGBA').resize((size, size), Image.LANCZOS)
     sheet.paste(im, (i % COLS * CELL + pad, i // COLS * CELL + pad), im)
 sheet.save('app/src/static/banks.webp', quality=88, method=6)
+# Widget trên iPhone tải từng logo riêng: src/static/logo/<vị trí>.png
+os.makedirs('app/src/static/logo', exist_ok=True)
+for i in range(len(with_logo)):
+    x, y = i % COLS * CELL, i // COLS * CELL
+    sheet.crop((x, y, x + CELL, y + CELL)).quantize(128).save(f'app/src/static/logo/{i}.png', optimize=True)
 
 order = {b['n']: i for i, b in enumerate(with_logo)}
 lines = [json.dumps([b['n'], b['f'], order.get(b['n'], -1), sorted(set(b['a']))], ensure_ascii=False) for b in banks]
