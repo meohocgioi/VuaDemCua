@@ -144,3 +144,38 @@ test('chạy init lần hai vẫn giữ nguyên link', async () => {
   const { app, links } = await setup();
   assert.deepEqual(await app.init({ origin: 'https://nha.example' }), links);
 });
+
+test('địa chỉ widget chỉ đọc, chỉ có số cần vẽ và không mở được app', async () => {
+  const { app, call, tok, store } = await setup();
+  const get = (path, method = 'GET') => app.handle({ method, path, headers: {} });
+  assert.equal((await get(`/w/${'a'.repeat(24)}`)).status, 404); // chưa tạo mã thì không có gì để mở
+  await call('edit', 'POST', '/api/ops', { ops: [
+    { t: 'put', book: book({ note: 'bí mật' }) },
+    { t: 'put', book: book({ id: 'k', owner: 'chong', bank: 'VCB', end: null }) },
+    { t: 'put', book: book({ id: 'la', bank: 'Quỹ làng' }) },
+    { t: 'put', book: book({ id: 'dong', closed: { date: '2026-12-01', interest: 1 } }) },
+  ] });
+  const { widget } = await app.widgetLink();
+  assert.equal((await app.widgetLink()).widget, widget);
+  const path = new URL(widget).pathname, code = path.split('/')[2];
+  const r = await get(path);
+  assert.equal(r.status, 200);
+  assert.equal(r.headers['cache-control'], 'no-store');
+  const { books } = JSON.parse(r.body);
+  assert.deepEqual(books[0], { owner: 'vo', sum: 300_000_000, daily: (300_000_000 * 4.7) / 100 / 365, start: Date.parse('2026-08-18T00:00:00+07:00'), end: Date.parse('2027-08-18T00:00:00+07:00'), bank: 'Vietcombank', logo: 1 });
+  assert.deepEqual(books.map((b) => [b.end === null, b.logo]), [[false, 1], [true, 1], [false, -1]]);
+  for (const secret of ['bí mật', tok.view, tok.edit, 'privateKey']) assert.ok(!r.body.includes(secret));
+  // Mã widget không dùng được ở chỗ khác, và mã của app không dùng được ở đây.
+  for (const p of ['/api/state']) assert.equal((await call(code, 'GET', p)).status, 401);
+  assert.equal((await call(code, 'POST', '/api/ops', { ops: [{ t: 'del', id: 'a1' }] })).status, 401);
+  assert.equal((await get(`/s/${code}/lich.ics`)).status, 404);
+  for (const bad of [tok.view, tok.edit, code.slice(1), `${code}x`, '']) assert.equal((await get(`/w/${bad}`)).status, 404);
+  assert.equal((await get(path, 'POST')).status, 405);
+  // Không link nào của app để lộ mã widget; đổi mã thì mã cũ hỏng, dữ liệu còn nguyên.
+  for (const who of ['view', 'edit']) assert.ok(!(await call(who, 'GET', '/api/state')).body.includes(code));
+  const renewed = await app.widgetLink({ renew: true });
+  assert.notEqual(renewed.widget, widget);
+  assert.equal((await get(path)).status, 404);
+  assert.equal((await get(new URL(renewed.widget).pathname)).status, 200);
+  assert.equal((await store.getHome()).books.length, 4);
+});

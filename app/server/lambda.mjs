@@ -15,12 +15,13 @@ export async function handler(event) {
     const binary = Buffer.isBuffer(res.body);
     return { statusCode: res.status, headers: res.headers, body: binary ? res.body.toString('base64') : res.body, isBase64Encoded: binary };
   }
-  // Hai việc dưới đây chỉ gọi được bằng quyền AWS, không gọi được từ ngoài internet.
+  // Những việc dưới đây chỉ gọi được bằng quyền AWS, không gọi được từ ngoài internet.
   if (event.source === 'aws.events' || event.action === 'remind') {
     const r = await app.remind();
     console.log('remind', JSON.stringify(r));
     return r;
   }
   if (event.action === 'init') return app.init(event);
+  if (event.action === 'widget') return app.widgetLink({ renew: event.renew === true });
   throw new Error('Unknown event');
 }

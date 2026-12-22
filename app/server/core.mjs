@@ -4,6 +4,7 @@ import { applyOps, cleanNames, isInvalid } from '../src/js/model.js';
 import { calendar } from './ics.mjs';
 import { newVapid, sendPush, isPushEndpoint } from './push.mjs';
 import { reminders } from './remind.mjs';
+import { widgetFeed } from './widget.mjs';
 import { vnNow } from '../src/js/calc.js';
 
 const newToken = () => randomBytes(18).toString('base64url');
@@ -92,6 +93,15 @@ export function createApp({ store, assets, push = sendPush }) {
     return fail(404, 'Không tìm thấy');
   }
 
+  // Địa chỉ riêng của widget: chỉ đọc, mã khác hẳn hai link của app và không mở được app.
+  async function feed(req) {
+    if (req.method !== 'GET') return fail(405, 'Không hỗ trợ');
+    const code = /^\/w\/([\w-]{16,64})$/.exec(req.path)?.[1];
+    const home = code && (await store.getHome());
+    if (!home?.widgetToken || !same(code, home.widgetToken)) return fail(404, 'Không tìm thấy');
+    return json(200, widgetFeed(home));
+  }
+
   const pathFor = (home, role) => `/s/${role === 'edit' ? home.editToken : home.viewToken}/`;
 
   async function handle(req) {
@@ -103,7 +113,8 @@ export function createApp({ store, assets, push = sendPush }) {
         res = roleOf(home, cal[1])
           ? { status: 200, headers: { 'content-type': 'text/calendar; charset=utf-8', 'cache-control': 'no-store', 'content-disposition': 'inline; filename="lich-dao-han.ics"' }, body: calendar(home) }
           : { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' }, body: 'Link không còn dùng được' };
-      } else if (req.path.startsWith('/api/')) res = await api(req);
+      } else if (req.path.startsWith('/w/')) res = await feed(req);
+      else if (req.path.startsWith('/api/')) res = await api(req);
       else if (req.method === 'GET' || req.method === 'HEAD') res = assets(req);
       else res = fail(405, 'Không hỗ trợ');
     } catch (e) {
@@ -126,6 +137,18 @@ export function createApp({ store, assets, push = sendPush }) {
     return { edit: home.origin + pathFor(home, 'edit'), view: home.origin + pathFor(home, 'view') };
   }
 
+  // Trả về địa chỉ của widget, tạo mã ở lần gọi đầu. renew: đổi mã mới, mã cũ hết dùng ngay.
+  async function widgetLink({ renew = false } = {}) {
+    for (let i = 0; i < 5; i++) {
+      const home = await store.getHome();
+      if (!home) throw new Error('Chưa chạy init');
+      if (home.widgetToken && !renew) return { widget: `${home.origin}/w/${home.widgetToken}` };
+      const next = { ...home, widgetToken: newToken(), rev: home.rev + 1 };
+      if (await store.putHome(next, home.rev)) return { widget: `${next.origin}/w/${next.widgetToken}` };
+    }
+    throw new Error('Máy chủ đang bận');
+  }
+
   // Chạy mỗi sáng 8 giờ: gửi thông báo cho sổ đáo hạn ngày mai và hôm nay.
   async function remind(now = vnNow()) {
     const home = await store.getHome();
@@ -143,5 +166,5 @@ export function createApp({ store, assets, push = sendPush }) {
     return { notes: notes.length, sent, removed, failed };
   }
 
-  return { handle, init, remind };
+  return { handle, init, remind, widgetLink };
 }

@@ -22,6 +22,12 @@ Mỗi link chứa một mã bí mật dài, ai có link là vào được, nên 
 - **Thông báo**: 8 giờ sáng (giờ Việt Nam), trước một ngày và đúng ngày đáo hạn.
 - **Lịch iPhone**: đăng ký một lần, app Lịch tự có các ngày đáo hạn kèm chuông nhắc trước một ngày và đúng ngày. Thêm sổ mới thì lịch tự cập nhật.
 
+## Widget trên iPhone
+
+Widget chạy trong app Claude và đọc `GET /w/<mã widget>`. Địa chỉ này chỉ đọc, chỉ có số tiền, lãi mỗi ngày, ngày mở, ngày đáo hạn và ngân hàng của các sổ còn mở; mã của nó không mở được app. Logo ngân hàng lấy ở `/logo/<vị trí>.png`.
+
+Gọi hàm với `{"action":"widget"}` để nhận địa chỉ, `{"action":"widget","renew":true}` để đổi mã khi lỡ lộ (sau đó phải sửa địa chỉ trong widget). Địa chỉ này là bí mật, đừng đưa lên repo.
+
 ## Cách tính lãi
 
 Lãi đơn: `gốc × lãi suất ÷ 365` mỗi ngày, cộng dồn đều từng giây từ 0 giờ ngày mở sổ đến ngày đáo hạn rồi dừng. Sổ đã tất toán giữ số lãi thực nhận và vẫn được cộng vào tổng lãi từ trước đến nay.
