@@ -1,5 +1,7 @@
 # Sổ Tiết Kiệm (PWA cho iPhone)
 
+> **Bản mới nằm trong thư mục [`app/`](app/README.md)**: dữ liệu chung cho cả hai vợ chồng, có nhắc đáo hạn. Các file ở thư mục gốc là bản cũ, giữ lại để chuyển sổ sang.
+
 App theo dõi sổ tiết kiệm của vợ & chồng: tiền gốc, lãi suất, kỳ hạn → lãi mỗi ngày / mỗi tháng, dashboard có biểu đồ & animation.
 Không cần App Store hay tài khoản Apple Developer.
 
